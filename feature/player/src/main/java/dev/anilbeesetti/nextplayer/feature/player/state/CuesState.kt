@@ -28,8 +28,23 @@ class CuesState(
     suspend fun observe() {
         cues = player.currentCues.cues
         player.listen { events ->
-            if (events.contains(Player.EVENT_CUES)) {
-                cues = player.currentCues.cues
+            if (events.contains(Player.EVENT_CUES) || events.contains(Player.EVENT_POSITION_DISCONTINUITY)) {
+                val newCues = player.currentCues.cues
+                var updateCues = false
+                if (newCues.size != cues.size) {
+                    updateCues = true
+                } else {
+                    for (i in newCues.indices) {
+                        if (newCues[i] != cues[i]) {
+                            updateCues = true
+                            break
+                        }
+                    }
+                }
+                if (updateCues) {
+                    cues = newCues
+                }
+
             }
         }
     }
